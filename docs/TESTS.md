@@ -175,3 +175,4 @@
 | [TestZeroTLSConfig_ServesHTTPSWithLocalCA](../httpd/tls_test.go) | ZeroTLSConfig_ServesHTTPSWithLocalCA |
 | [TestGate_ReportsASignedInPersonRefused](../httpd/report_denied_test.go) | a signed-in person refused by a permission is reported as authz_fail with who and the resource; an anonymous caller refused the same way is not |
 | [TestGetHeader_HostIsTheRequestHost](../httpd/host_header_test.go) | GetHeader("Host") returns the request host |
+| [TestDevListen_LoopbackUnlessNetworkAsked](../httpd/listen_dev_test.go) | a development server listens only on 127.0.0.1 unless WEBTYP_DEV_NETWORK=1 |

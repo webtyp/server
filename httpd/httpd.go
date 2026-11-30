@@ -179,7 +179,7 @@ func (s *Server) ListenAndServe() error {
 	}
 
 	srv := &http.Server{
-		Addr:         ":" + s.config.Port,
+		Addr:         listenHost() + ":" + s.config.Port,
 		Handler:      local,
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
