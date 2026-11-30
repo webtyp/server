@@ -189,6 +189,7 @@ func (s *Server) ListenAndServe() error {
 	if s.config.Logger != nil {
 		s.config.Logger("Starting server on port", s.config.Port)
 	}
+	s.warnIfLocalDoorPublic()
 
 	if s.config.InternetPort == "" {
 		return s.listenAndServe(srv)

@@ -2,6 +2,7 @@ package httpd
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"net/http"
 	"os"
@@ -10,6 +11,7 @@ import (
 
 	"webtyp.com/pwa"
 	"webtyp.com/router"
+	"webtyp.com/securityevent"
 )
 
 func (s *Server) wrapWithBatteries(handler http.Handler) http.Handler {
@@ -123,9 +125,38 @@ func (s *Server) wrapWithGlobalBatteries(handler http.Handler) http.Handler {
 		if s.config.Gzip {
 			h = Gzip(h)
 		}
-		h = s.effectiveSecurityPolicy().Middleware()(h)
-		h(&httpContext{w: w, r: r})
+		policy := s.effectiveSecurityPolicy()
+		h = policy.Middleware()(h)
+		hctx := &httpContext{w: w, r: r}
+		if !s.readBody(hctx, policy.RequestByteLimit()) {
+			return
+		}
+		h(hctx)
 	})
+}
+
+// readBody reads the request body once, never past limit: a body over it answers 413 (and is reported) before any
+// middleware or handler runs, a body that cannot be read answers 400 — a handler never sees a truncated body. The
+// bytes stay in hctx, so every later Body() reads them from memory. false = the answer was written.
+func (s *Server) readBody(hctx *httpContext, limit int64) bool {
+	if hctx.r.Body == nil || hctx.r.Body == http.NoBody {
+		return true
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(hctx.w, hctx.r.Body, limit))
+	var tooBig *http.MaxBytesError
+	switch {
+	case err == nil:
+		hctx.once.Do(func() { hctx.body = body })
+		return true
+	case errors.As(err, &tooBig):
+		if s.hasReporter() {
+			_ = s.config.Report.Report(securityevent.Event{Kind: securityevent.RequestTooLarge, IP: hctx.r.RemoteAddr})
+		}
+		hctx.w.WriteHeader(http.StatusRequestEntityTooLarge)
+	default:
+		hctx.w.WriteHeader(http.StatusBadRequest)
+	}
+	return false
 }
 
 // statusRecorder swallows a 404 so a PublicDir fallback can answer instead.

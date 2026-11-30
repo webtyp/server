@@ -176,3 +176,6 @@
 | [TestGate_ReportsASignedInPersonRefused](../httpd/report_denied_test.go) | a signed-in person refused by a permission is reported as authz_fail with who and the resource; an anonymous caller refused the same way is not |
 | [TestGetHeader_HostIsTheRequestHost](../httpd/host_header_test.go) | GetHeader("Host") returns the request host |
 | [TestDevListen_LoopbackUnlessNetworkAsked](../httpd/listen_dev_test.go) | a development server listens only on 127.0.0.1 unless WEBTYP_DEV_NETWORK=1 |
+| [TestBodyLimit_EndlessBodyIs413](../httpd/body_limit_test.go) | a body without end is cut at the cap and answered 413 before any handler (SECURITY A4) |
+| [TestBodyLimit_WithinCapReachesHandlerWhole](../httpd/body_limit_test.go) | a body within the cap reaches the handler whole; MaxRequestBytes raises the cap for uploads |
+| [TestLocalDoor_PublicAddressesAreFlagged](../httpd/local_door_test.go) | a public address on the machine is warned about at start: everything on Port counts as the local network (SECURITY M8) |
