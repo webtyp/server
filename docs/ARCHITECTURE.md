@@ -67,6 +67,9 @@ The server follows a **secure-by-default** model where routes are private unless
 The server supports running on two ports simultaneously: the local port (`Config.Port`) and the internet port (`Config.InternetPort`). Through tunnels (like Cloudflare Tunnel), every request arrives as `127.0.0.1`, and `X-Forwarded-For` is forgeable, so the **only secure way to tell the doors apart is the listener port**.
 The transport marks each request with `router.ContextKeyNetwork` (`local` or `internet`). The internet door enforces a strict passkey rule (MFA requirement) directly in the transport's gate for any route that requires an identity. This ensures the rule is applied unconditionally and cannot be accidentally bypassed by application-level route configurations.
 
+- **The local door on a public address is shouted at startup** (`warnPublicLocalDoor`): it trusts the network it listens on, so it belongs on loopback or a LAN address. The dev build (`-tags dev`) listens on `127.0.0.1` unless `WEBTYP_DEV_NETWORK=1`.
+- **Request bodies are read once, capped by the route's `security.Policy.RequestByteLimit()`** (`http.MaxBytesReader`): over the cap is 413, a failed read 400, before any handler runs.
+
 ## TLS: HTTPS by default
 
 The zero value of `TLSConfig` serves HTTPS with the local certificate authority in development **and** production. Setting `PlainHTTP: true` is the only way to serve plain HTTP (e.g. when a proxy in front terminates TLS). A page served by `httpd` is always a secure context, on `localhost` and on a LAN.
