@@ -85,7 +85,8 @@ type ServerHandler struct {
 	goModTidier            func(moduleDir, buildOutput string) (bool, error)
 
 	// Internal route list
-	routes []func(router.Router)
+	routes    []func(router.Router)
+	cspReader func() ([]byte, bool)
 }
 
 type Config struct {
@@ -261,6 +262,12 @@ func (h *ServerHandler) SetDisableGlobalCleanup(disable bool) {
 // Call before StartServer.
 func (h *ServerHandler) RegisterRoutes(fn func(router.Router)) {
 	h.routes = append(h.routes, fn)
+}
+
+// SetCSPReader connects an in-memory csp.json reader (from sitec) so the internal dev server
+// applies declared script capabilities (BlobWorker, CrossOriginIsolated) without writing to disk.
+func (h *ServerHandler) SetCSPReader(fn func() ([]byte, bool)) {
+	h.cspReader = fn
 }
 
 func (h *ServerHandler) log(messages ...any) {

@@ -87,6 +87,7 @@ func (s *internalStrategy) Start(wg *sync.WaitGroup) error {
 		Gzip:      true,
 		NoCache:   true,
 		Logger:    s.handler.log,
+		ReadCSP:   s.handler.cspReader,
 		TLS:       httpd.TLSConfig{PlainHTTP: !s.handler.Https},
 	}
 	srvObj := httpd.New(hcfg)

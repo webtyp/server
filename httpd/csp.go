@@ -26,19 +26,21 @@ const (
 )
 
 type cspManifest struct {
-	ScriptHashes []string `json:"script_hashes"`
+	ScriptHashes        []string `json:"script_hashes"`
+	BlobWorkers         bool     `json:"blob_workers,omitempty"`
+	CrossOriginIsolated bool     `json:"cross_origin_isolated,omitempty"`
 }
 
 type cspHashCache struct {
-	mu      sync.Mutex
-	modTime time.Time
-	hasFile bool
-	hashes  []string
+	mu       sync.Mutex
+	modTime  time.Time
+	hasFile  bool
+	manifest cspManifest
 }
 
-func (c *cspHashCache) load(publicDir string) []string {
+func (c *cspHashCache) load(publicDir string) cspManifest {
 	if publicDir == "" {
-		return nil
+		return cspManifest{}
 	}
 	p := filepath.Join(publicDir, cspManifestFile)
 	info, err := os.Stat(p)
@@ -46,34 +48,50 @@ func (c *cspHashCache) load(publicDir string) []string {
 		c.mu.Lock()
 		c.hasFile = false
 		c.modTime = time.Time{}
-		c.hashes = nil
+		c.manifest = cspManifest{}
 		c.mu.Unlock()
-		return nil
+		return cspManifest{}
 	}
 
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.hasFile && info.ModTime().Equal(c.modTime) {
-		return c.hashes
+		return c.manifest
 	}
 	raw, err := os.ReadFile(p)
 	if err != nil {
-		return c.hashes
+		return c.manifest
 	}
 	var m cspManifest
 	if err := json.Unmarshal(raw, &m); err != nil {
-		return c.hashes
+		return c.manifest
 	}
 	c.hasFile = true
 	c.modTime = info.ModTime()
-	c.hashes = m.ScriptHashes
-	return c.hashes
+	c.manifest = m
+	return c.manifest
 }
 
 func (s *Server) effectiveSecurityPolicy() security.Policy {
 	p := s.config.SecurityPolicy.ReportEndpoint(CSPReportPath)
-	if hashes := s.cspCache.load(s.config.PublicDir); len(hashes) > 0 {
-		p = p.ScriptHashes(hashes...)
+	m := s.cspCache.load(s.config.PublicDir)
+	if len(m.ScriptHashes) > 0 {
+		p = p.ScriptHashes(m.ScriptHashes...)
+	}
+	if s.config.ReadCSP != nil {
+		if raw, ok := s.config.ReadCSP(); ok {
+			var live cspManifest
+			if err := json.Unmarshal(raw, &live); err == nil {
+				m.BlobWorkers = m.BlobWorkers || live.BlobWorkers
+				m.CrossOriginIsolated = m.CrossOriginIsolated || live.CrossOriginIsolated
+			}
+		}
+	}
+	if m.BlobWorkers {
+		p = p.AllowBlobWorkers()
+	}
+	if m.CrossOriginIsolated {
+		p = p.CrossOriginIsolated()
 	}
 	if s.hasReporter() {
 		p = p.WithReporter(s.config.Report)

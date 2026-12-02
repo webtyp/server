@@ -25,7 +25,8 @@ type Config struct {
 	NoCache        bool
 	Health         bool
 	Logger         func(...any)
-	SecurityPolicy security.Policy // zero value is the hardened policy; methods only widen directives
+	SecurityPolicy security.Policy        // zero value is the hardened policy; methods only widen directives
+	ReadCSP        func() ([]byte, bool)  // optional in-memory csp.json reader (dev mode); falls back to PublicDir/csp.json
 
 	Authn          router.Middleware
 	Authorize      model.Authorizer
