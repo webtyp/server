@@ -11,6 +11,7 @@ import (
 	"webtyp.com/json"
 	"webtyp.com/model"
 	"webtyp.com/router"
+	"webtyp.com/router/backend"
 )
 
 var (
@@ -24,6 +25,8 @@ const (
 	bodyForbidden    = "Forbidden\n"
 	bodyUnauthorized = "Unauthorized\n"
 )
+
+var _ backend.Cookies = (*httpContext)(nil)
 
 type httpContext struct {
 	w         http.ResponseWriter
@@ -153,7 +156,7 @@ func (c *httpContext) Assurance() model.Assurance {
 	return c.assurance
 }
 
-func (c *httpContext) SetCookie(cookie router.Cookie) {
+func (c *httpContext) SetCookie(cookie backend.Cookie) {
 	hc := &http.Cookie{
 		Name:     cookie.Name,
 		Value:    cookie.Value,
@@ -164,11 +167,11 @@ func (c *httpContext) SetCookie(cookie router.Cookie) {
 		HttpOnly: cookie.HttpOnly,
 	}
 	switch cookie.SameSite {
-	case router.SameSiteLax:
+	case backend.SameSiteLax:
 		hc.SameSite = http.SameSiteLaxMode
-	case router.SameSiteStrict:
+	case backend.SameSiteStrict:
 		hc.SameSite = http.SameSiteStrictMode
-	case router.SameSiteNone:
+	case backend.SameSiteNone:
 		hc.SameSite = http.SameSiteNoneMode
 	default:
 		hc.SameSite = http.SameSiteDefaultMode
@@ -176,21 +179,21 @@ func (c *httpContext) SetCookie(cookie router.Cookie) {
 	http.SetCookie(c.w, hc)
 }
 
-func (c *httpContext) Cookie(name string) (router.Cookie, bool) {
+func (c *httpContext) Cookie(name string) (backend.Cookie, bool) {
 	hc, err := c.r.Cookie(name)
 	if err != nil {
-		return router.Cookie{}, false
+		return backend.Cookie{}, false
 	}
-	sameSite := router.SameSiteDefault
+	sameSite := backend.SameSiteDefault
 	switch hc.SameSite {
 	case http.SameSiteLaxMode:
-		sameSite = router.SameSiteLax
+		sameSite = backend.SameSiteLax
 	case http.SameSiteStrictMode:
-		sameSite = router.SameSiteStrict
+		sameSite = backend.SameSiteStrict
 	case http.SameSiteNoneMode:
-		sameSite = router.SameSiteNone
+		sameSite = backend.SameSiteNone
 	}
-	return router.Cookie{
+	return backend.Cookie{
 		Name:     hc.Name,
 		Value:    hc.Value,
 		Path:     hc.Path,

@@ -11,9 +11,9 @@ require (
 	webtyp.com/gorun v0.0.29
 	webtyp.com/json v0.5.40
 	webtyp.com/lang v0.1.22
-	webtyp.com/model v0.2.29
+	webtyp.com/model v0.2.30
 	webtyp.com/pwa v0.2.24
-	webtyp.com/router v0.5.15
+	webtyp.com/router v0.5.17
 	webtyp.com/securityevent v0.0.2
 )
 
@@ -32,5 +32,5 @@ require (
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/fmt v1.0.4 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/time v0.6.7 // indirect
+	webtyp.com/time v0.6.8 // indirect
 )

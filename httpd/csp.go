@@ -28,6 +28,7 @@ const (
 type cspManifest struct {
 	ScriptHashes        []string `json:"script_hashes"`
 	BlobWorkers         bool     `json:"blob_workers,omitempty"`
+	BlobMedia           bool     `json:"blob_media,omitempty"`
 	CrossOriginIsolated bool     `json:"cross_origin_isolated,omitempty"`
 }
 
@@ -83,12 +84,16 @@ func (s *Server) effectiveSecurityPolicy() security.Policy {
 			var live cspManifest
 			if err := json.Unmarshal(raw, &live); err == nil {
 				m.BlobWorkers = m.BlobWorkers || live.BlobWorkers
+				m.BlobMedia = m.BlobMedia || live.BlobMedia
 				m.CrossOriginIsolated = m.CrossOriginIsolated || live.CrossOriginIsolated
 			}
 		}
 	}
 	if m.BlobWorkers {
 		p = p.AllowBlobWorkers()
+	}
+	if m.BlobMedia {
+		p = p.AllowBlobMedia()
 	}
 	if m.CrossOriginIsolated {
 		p = p.CrossOriginIsolated()

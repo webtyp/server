@@ -13,6 +13,7 @@ import (
 
 	"webtyp.com/model"
 	"webtyp.com/router"
+	"webtyp.com/router/backend"
 )
 
 func TestHTTPContextCookies(t *testing.T) {
@@ -23,7 +24,7 @@ func TestHTTPContextCookies(t *testing.T) {
 	ctx := &httpContext{w: w, r: req}
 
 	// Test SetCookie
-	cookie := router.Cookie{
+	cookie := backend.Cookie{
 		Name:     "session",
 		Value:    "xyz789",
 		Path:     "/",
@@ -31,7 +32,7 @@ func TestHTTPContextCookies(t *testing.T) {
 		MaxAge:   3600,
 		Secure:   true,
 		HttpOnly: true,
-		SameSite: router.SameSiteLax,
+		SameSite: backend.SameSiteLax,
 	}
 	ctx.SetCookie(cookie)
 
@@ -66,14 +67,14 @@ func TestHTTPContextCookies(t *testing.T) {
 
 func TestHTTPContextCookieSameSiteMappings(t *testing.T) {
 	tests := []struct {
-		routerSameSite router.SameSite
+		routerSameSite backend.SameSite
 		httpSameSite   http.SameSite
 		name           string
 	}{
-		{router.SameSiteDefault, http.SameSiteDefaultMode, "Default"},
-		{router.SameSiteLax, http.SameSiteLaxMode, "Lax"},
-		{router.SameSiteStrict, http.SameSiteStrictMode, "Strict"},
-		{router.SameSiteNone, http.SameSiteNoneMode, "None"},
+		{backend.SameSiteDefault, http.SameSiteDefaultMode, "Default"},
+		{backend.SameSiteLax, http.SameSiteLaxMode, "Lax"},
+		{backend.SameSiteStrict, http.SameSiteStrictMode, "Strict"},
+		{backend.SameSiteNone, http.SameSiteNoneMode, "None"},
 	}
 
 	for _, tt := range tests {
@@ -82,7 +83,7 @@ func TestHTTPContextCookieSameSiteMappings(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, "/", nil)
 			ctx := &httpContext{w: w, r: req}
 
-			cookie := router.Cookie{
+			cookie := backend.Cookie{
 				Name:     "test",
 				Value:    "value",
 				SameSite: tt.routerSameSite,
@@ -122,7 +123,7 @@ func TestHTTPContextCookieReadSameSite(t *testing.T) {
 		t.Fatalf("Cookie name/value mismatch: got %q/%q", read.Name, read.Value)
 	}
 	// Request cookies don't carry SameSite info, so it defaults to SameSiteDefault
-	if read.SameSite != router.SameSiteDefault {
+	if read.SameSite != backend.SameSiteDefault {
 		t.Fatalf("SameSite should default to SameSiteDefault, got %d", read.SameSite)
 	}
 }
