@@ -29,6 +29,7 @@ type cspManifest struct {
 	ScriptHashes        []string `json:"script_hashes"`
 	BlobWorkers         bool     `json:"blob_workers,omitempty"`
 	BlobMedia           bool     `json:"blob_media,omitempty"`
+	Camera              bool     `json:"camera,omitempty"`
 	CrossOriginIsolated bool     `json:"cross_origin_isolated,omitempty"`
 }
 
@@ -85,6 +86,7 @@ func (s *Server) effectiveSecurityPolicy() security.Policy {
 			if err := json.Unmarshal(raw, &live); err == nil {
 				m.BlobWorkers = m.BlobWorkers || live.BlobWorkers
 				m.BlobMedia = m.BlobMedia || live.BlobMedia
+				m.Camera = m.Camera || live.Camera
 				m.CrossOriginIsolated = m.CrossOriginIsolated || live.CrossOriginIsolated
 			}
 		}
@@ -94,6 +96,9 @@ func (s *Server) effectiveSecurityPolicy() security.Policy {
 	}
 	if m.BlobMedia {
 		p = p.AllowBlobMedia()
+	}
+	if m.Camera {
+		p = p.AllowCamera()
 	}
 	if m.CrossOriginIsolated {
 		p = p.CrossOriginIsolated()

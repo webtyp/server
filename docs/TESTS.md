@@ -63,6 +63,7 @@
 | [TestHTTPD_CSPReportEndpoint_MalformedBody](../httpd/csp_report_test.go) | HTTPD_CSPReportEndpoint_MalformedBody |
 | [TestHTTPD_CSPReportEndpoint_ReportsV1](../httpd/csp_report_test.go) | HTTPD_CSPReportEndpoint_ReportsV1 |
 | [TestHTTPD_LoadsScriptHashesFromCSPJSON](../httpd/csp_report_test.go) | HTTPD_LoadsScriptHashesFromCSPJSON |
+| [TestHTTPD_OpensTheCameraOnlyWhenCSPJSONDeclaresIt](../httpd/csp_report_test.go) | csp.json camera → Permissions-Policy camera=(self); without it the camera stays closed |
 | [TestHTTPRouterComplexScenario](../httpd/adapter_test.go) | HTTPRouterComplexScenario |
 | [TestHTTPRouterHandling](../httpd/adapter_test.go) | HTTPRouterHandling |
 | [TestHTTPRouterMethodRestriction](../httpd/adapter_test.go) | HTTPRouterMethodRestriction |

@@ -168,3 +168,32 @@ func TestHTTPD_CSPReportEndpoint_MalformedBody(t *testing.T) {
 		t.Fatalf("expected 0 events on malformed body, got %+v", got)
 	}
 }
+
+// A page that takes photos declares the camera in csp.json (sitec, from photocapture's RenderJS): the server opens the
+// camera to the app's own pages; without it the camera stays closed.
+func TestHTTPD_OpensTheCameraOnlyWhenCSPJSONDeclaresIt(t *testing.T) {
+	for _, tc := range []struct {
+		camera bool
+		want   string
+	}{
+		{true, "camera=(self), microphone=(), geolocation=(), payment=()"},
+		{false, security.DefaultPermissionsPolicy},
+	} {
+		pubDir := t.TempDir()
+		raw, _ := json.Marshal(cspManifest{ScriptHashes: []string{"sha384-xyz123"}, Camera: tc.camera})
+		if err := os.WriteFile(filepath.Join(pubDir, cspManifestFile), raw, 0644); err != nil {
+			t.Fatal(err)
+		}
+		srv := New(Config{PublicDir: pubDir})
+		srv.Router().Get("/api/ping", func(ctx router.Context) { ctx.Write([]byte("ok")) }).Public()
+		h, err := srv.Handler()
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/ping", nil))
+		if got := w.Header().Get(security.HeaderPermissionsPolicy); got != tc.want {
+			t.Errorf("camera declared = %v: Permissions-Policy = %q, want %q", tc.camera, got, tc.want)
+		}
+	}
+}
