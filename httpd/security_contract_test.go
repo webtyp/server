@@ -24,12 +24,12 @@ func TestSecurityContract_DefaultDeny(t *testing.T) {
 		t.Fatalf("Handler failed: %v", err)
 	}
 
-	// 1. No identity -> 403
+	// 1. No identity -> 401
 	req := httptest.NewRequest("GET", "/guarded", nil)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
-	if w.Code != http.StatusForbidden {
-		t.Errorf("Expected 403 for anonymous, got %d", w.Code)
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("Expected 401 for anonymous, got %d", w.Code)
 	}
 
 	// 2. Identity without permission -> 403
@@ -89,12 +89,12 @@ func TestSecurityContract_Authenticated(t *testing.T) {
 		t.Fatalf("Handler failed: %v", err)
 	}
 
-	// 1. Anonymous -> 403
+	// 1. Anonymous -> 401
 	req := httptest.NewRequest("GET", "/auth", nil)
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
-	if w.Code != http.StatusForbidden {
-		t.Errorf("Expected 403 for anonymous, got %d", w.Code)
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("Expected 401 for anonymous, got %d", w.Code)
 	}
 
 	// 2. Authenticated -> 200, no authorizer call

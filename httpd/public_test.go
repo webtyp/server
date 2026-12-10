@@ -81,12 +81,12 @@ func TestPublicAssetsAndDir(t *testing.T) {
 		t.Errorf("GET / failed: got %d %q", w.Code, w.Body.String())
 	}
 
-	// 5. Private route still 403
+	// 5. Private route still closed: anonymous is 401
 	req = httptest.NewRequest("GET", "/private", nil)
 	w = httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
-	if w.Code != 403 {
-		t.Errorf("GET /private expected 403, got %d", w.Code)
+	if w.Code != 401 {
+		t.Errorf("GET /private expected 401, got %d", w.Code)
 	}
 }
 

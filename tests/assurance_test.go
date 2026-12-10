@@ -80,7 +80,7 @@ func TestAnonymousAssuranceIsNone(t *testing.T) {
 
 	res := rec.Result()
 	// Anonymous identity must be rejected before MFA check.
-	if res.StatusCode != http.StatusForbidden {
-		t.Errorf("expected status 403, got %d", res.StatusCode)
+	if res.StatusCode != http.StatusUnauthorized {
+		t.Errorf("expected status 401, got %d", res.StatusCode)
 	}
 }

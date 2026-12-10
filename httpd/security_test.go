@@ -23,8 +23,8 @@ func TestSecurityClosedByDefault(t *testing.T) {
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 
-	if w.Code != http.StatusForbidden {
-		t.Errorf("Expected 403 for private route, got %d", w.Code)
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("Expected 401 for private route, got %d", w.Code)
 	}
 }
 

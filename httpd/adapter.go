@@ -483,8 +483,8 @@ func (r *httpRouter) applySecurityAndMiddleware(h router.HandlerFunc, route *htt
 
 		case model.AccessAuthenticated:
 			if ctx.UserID() == "" {
-				ctx.WriteStatus(http.StatusForbidden)
-				ctx.Write([]byte(bodyForbidden))
+				ctx.WriteStatus(http.StatusUnauthorized)
+				ctx.Write([]byte(bodyUnauthorized))
 				return
 			}
 			if (route.info.MFA || router.FromInternet(ctx)) && ctx.Assurance() < model.AssuranceMultiFactor {
@@ -497,8 +497,8 @@ func (r *httpRouter) applySecurityAndMiddleware(h router.HandlerFunc, route *htt
 
 		default: // model.AccessGuarded — el zero value: identidad Y permiso
 			if ctx.UserID() == "" {
-				ctx.WriteStatus(http.StatusForbidden)
-				ctx.Write([]byte(bodyForbidden))
+				ctx.WriteStatus(http.StatusUnauthorized)
+				ctx.Write([]byte(bodyUnauthorized))
 				return
 			}
 			if (route.info.MFA || router.FromInternet(ctx)) && ctx.Assurance() < model.AssuranceMultiFactor {

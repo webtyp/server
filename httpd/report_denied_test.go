@@ -20,7 +20,8 @@ func TestGate_ReportsASignedInPersonRefused(t *testing.T) {
 		name   string
 		userID string
 		want   int
-	}{{"signed in", "u1", 1}, {"anonymous", "", 0}} {
+		status int
+	}{{"signed in", "u1", 1, http.StatusForbidden}, {"anonymous", "", 0, http.StatusUnauthorized}} {
 		t.Run(tc.name, func(t *testing.T) {
 			broker := &inprocess.Broker{}
 			var got []securityevent.Event
@@ -43,8 +44,8 @@ func TestGate_ReportsASignedInPersonRefused(t *testing.T) {
 			}
 			w := httptest.NewRecorder()
 			h.ServeHTTP(w, httptest.NewRequest(http.MethodPatch, "/api/m/patient", nil))
-			if w.Code != http.StatusForbidden || len(got) != tc.want {
-				t.Fatalf("status %d, events %+v; want 403 and %d event(s)", w.Code, got, tc.want)
+			if w.Code != tc.status || len(got) != tc.want {
+				t.Fatalf("status %d, events %+v; want %d and %d event(s)", w.Code, got, tc.status, tc.want)
 			}
 			if tc.want == 1 && (got[0].Kind != securityevent.AccessDenied || got[0].UserID != "u1" || got[0].Resource != "patient") {
 				t.Fatalf("event = %+v, want authz_fail by u1 on patient", got[0])
