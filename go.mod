@@ -11,7 +11,7 @@ require (
 	webtyp.com/gorun v0.0.29
 	webtyp.com/json v0.5.40
 	webtyp.com/lang v0.1.25
-	webtyp.com/model v0.2.33
+	webtyp.com/model v0.2.34
 	webtyp.com/pwa v0.2.24
 	webtyp.com/router v0.5.23
 	webtyp.com/securityevent v0.0.2
