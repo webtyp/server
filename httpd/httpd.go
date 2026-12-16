@@ -189,6 +189,7 @@ func (s *Server) ListenAndServe() error {
 
 	if s.config.Logger != nil {
 		s.config.Logger("Starting server on port", s.config.Port)
+		s.config.Logger("Capacity:", cap(s.router.gate.working), "requests at once,", cap(s.router.gate.waiting), "waiting up to", longestWaitInQueue)
 	}
 	s.warnIfLocalDoorPublic()
 

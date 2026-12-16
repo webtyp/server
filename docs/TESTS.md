@@ -180,3 +180,8 @@
 | [TestBodyLimit_EndlessBodyIs413](../httpd/body_limit_test.go) | a body without end is cut at the cap and answered 413 before any handler (SECURITY A4) |
 | [TestBodyLimit_WithinCapReachesHandlerWhole](../httpd/body_limit_test.go) | a body within the cap reaches the handler whole; MaxRequestBytes raises the cap for uploads |
 | [TestLocalDoor_PublicAddressesAreFlagged](../httpd/local_door_test.go) | a public address on the machine is warned about at start: everything on Port counts as the local network (SECURITY M8) |
+| [TestRequestGate_FullQueueAnswers503WithRetryAfter](../httpd/request_gate_test.go) | full request gate answers 503 with Retry-After: 2 |
+| [TestRequestGate_ExtraRequestWaitsForAFreeSlot](../httpd/request_gate_test.go) | extra request waits in queue and enters as soon as a working slot frees |
+| [TestRequestGate_GivesUpAfterLongestWait](../httpd/request_gate_test.go) | waiting request gives up after longestWait |
+| [TestRequestGate_StreamsDoNotUseASlot](../httpd/request_gate_test.go) | open SSE streams do not occupy a request gate slot |
+| [TestRequestGate_BurstStaysUp](../httpd/request_gate_test.go) | burst of 300 streams + 300 requests stays up and releases all goroutines |

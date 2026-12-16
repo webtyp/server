@@ -225,6 +225,7 @@ func (s *httpStreamer) Done() <-chan struct{} {
 
 type httpRouter struct {
 	mux         *http.ServeMux
+	gate        *requestGate
 	mu          sync.RWMutex
 	middlewares []router.Middleware
 	routes      []*httpRoute
@@ -278,7 +279,8 @@ func (r *httpRoute) Describe(text string) router.Route {
 
 func NewRouter(mux *http.ServeMux) router.Router {
 	return &httpRouter{
-		mux: mux,
+		mux:  mux,
+		gate: gateForThisMachine(),
 	}
 }
 
@@ -363,6 +365,13 @@ func (r *httpRouter) register(route *httpRoute) {
 		handler := route.mwAppliedH
 		r.mu.RUnlock()
 
+		if route.sh == nil {
+			if !r.gate.enter(req.Context()) {
+				answerBusy(w)
+				return
+			}
+			defer r.gate.leave()
+		}
 		handler(hctx)
 	})
 }

@@ -98,6 +98,18 @@ to report which roles hold each route's required permission; `Authorize` answers
 while `Policy` answers "who may do this?"; routes must opt into `Public()` to allow anonymous access;
 routes demanding a second factor via `RequiresMFA()` issue a 401 challenge on single-factor access).
 
+### Capacity is the machine's
+
+`httpd` sizes its request gate from `device.ServerRequestsAtOnce()` (`N`), with no configuration options:
+
+| Limit | Value | When exceeded |
+|---|---|---|
+| Working at once | `N` | Extra requests wait in the queue |
+| Waiting in queue | `4 * N` | Immediate `503 Service Unavailable` + `Retry-After: 2` |
+| Longest wait in queue | `10 s` | `503 Service Unavailable` + `Retry-After: 2` |
+
+Open SSE streams (`route.sh != nil`) do not pass through the gate and do not occupy a working or waiting slot.
+
 It also supports two doors: configuring `InternetPort` starts a second listener on that port. The local door
 marks requests with `router.NetworkLocal`, while the internet door marks them with `router.NetworkInternet` (accessible via `router.FromInternet(ctx)`).
 On the internet door, every route that needs an identity (guarded or authenticated) demands a passkey session
