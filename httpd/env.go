@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package httpd
 
 import (
@@ -7,12 +5,13 @@ import (
 	"os"
 
 	"github.com/go-acme/lego/v4/providers/dns/cloudflare"
+	"webtyp.com/env"
 )
 
 // Environment variables FromEnv reads; the Docker Compose of a self-hosted app sets them.
 const (
 	// EnvAppDomain is the name the app is reached by, inside and outside, e.g. "app.example.com".
-	EnvAppDomain = "APP_DOMAIN"
+	EnvAppDomain = env.AppDomain
 	// EnvInternetPort is the port of the internet door, reached only by the tunnel.
 	EnvInternetPort = "INTERNET_PORT"
 	// EnvDNSAPIToken is the Cloudflare token (Zone Read + DNS Edit on that domain) used to obtain its certificate.
