@@ -39,6 +39,7 @@
 | [TestFormDecode_JSONMissingContentType](../httpd/formdecode_test.go) | FormDecode_JSONMissingContentType |
 | [TestFormDecode_MalformedEscapeIsOpaque](../httpd/formdecode_test.go) | FormDecode_MalformedEscapeIsOpaque |
 | [TestFormDecode_MissingKeysPreserveZeroValues](../httpd/formdecode_test.go) | FormDecode_MissingKeysPreserveZeroValues |
+| [TestDefaultPublicDir](../tests/fromenv_test.go) | `httpd.DefaultPublicDir` is `web/public`. |
 | [TestFromEnv](../tests/fromenv_test.go) | FromEnv |
 | [TestFromEnv_TokenFileWithoutDomain](../tests/fromenv_test.go) | FromEnv_TokenFileWithoutDomain |
 | [TestFromEnv_TokenFile](../tests/fromenv_test.go) | FromEnv_TokenFile |

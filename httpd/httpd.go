@@ -13,7 +13,7 @@ import (
 
 const (
 	DefaultPort      = "8080"
-	DefaultPublicDir = "public"
+	DefaultPublicDir = "web/public"
 	HealthPath       = "/health"
 )
 

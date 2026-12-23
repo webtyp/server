@@ -103,3 +103,9 @@ func TestFromEnv_TokenFileWithoutDomain(t *testing.T) {
 		t.Fatalf("got error %v, want %q", err, httpd.ErrEnvTokenWithoutDomain)
 	}
 }
+
+func TestDefaultPublicDir(t *testing.T) {
+	if httpd.DefaultPublicDir != "web/public" {
+		t.Fatalf("DefaultPublicDir = %q, want %q", httpd.DefaultPublicDir, "web/public")
+	}
+}
