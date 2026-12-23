@@ -7,7 +7,7 @@ require (
 	github.com/smallstep/truststore v0.13.0
 	golang.org/x/crypto v0.53.0
 	webtyp.com/device v0.1.6
-	webtyp.com/env v0.1.10
+	webtyp.com/env v0.1.11
 	webtyp.com/events v0.1.24
 	webtyp.com/gobuild v0.0.29
 	webtyp.com/gorun v0.0.29
@@ -36,7 +36,7 @@ require (
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/fmt v1.0.5 // indirect
 	webtyp.com/js v0.1.14 // indirect
-	webtyp.com/keyring v0.2.15 // indirect
+	webtyp.com/keyring v0.2.16 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/time v0.6.9 // indirect
 )
