@@ -12,9 +12,9 @@ require (
 	webtyp.com/gobuild v0.0.29
 	webtyp.com/gorun v0.0.29
 	webtyp.com/json v0.5.40
-	webtyp.com/lang v0.1.28
+	webtyp.com/lang v0.1.29
 	webtyp.com/model v0.2.38
-	webtyp.com/pwa v0.2.74
+	webtyp.com/pwa v0.2.75
 	webtyp.com/router v0.5.31
 	webtyp.com/securityevent v0.0.15
 )
