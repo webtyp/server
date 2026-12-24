@@ -7,7 +7,7 @@ require (
 	github.com/smallstep/truststore v0.13.0
 	golang.org/x/crypto v0.53.0
 	webtyp.com/device v0.1.7
-	webtyp.com/env v0.1.12
+	webtyp.com/env v0.1.13
 	webtyp.com/events v0.1.24
 	webtyp.com/gobuild v0.0.29
 	webtyp.com/gorun v0.0.29
