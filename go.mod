@@ -8,15 +8,15 @@ require (
 	golang.org/x/crypto v0.53.0
 	webtyp.com/device v0.1.7
 	webtyp.com/env v0.1.13
-	webtyp.com/events v0.1.24
+	webtyp.com/events v0.1.25
 	webtyp.com/gobuild v0.0.29
 	webtyp.com/gorun v0.0.29
 	webtyp.com/json v0.5.40
 	webtyp.com/lang v0.1.30
-	webtyp.com/model v0.2.38
+	webtyp.com/model v0.3.0
 	webtyp.com/pwa v0.2.77
-	webtyp.com/router v0.5.31
-	webtyp.com/securityevent v0.0.15
+	webtyp.com/router v0.5.32
+	webtyp.com/securityevent v0.0.16
 )
 
 require (
