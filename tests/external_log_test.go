@@ -194,23 +194,17 @@ func main() {
 		t.Fatalf("SetExternalServerMode failed: %v", err)
 	}
 
-	// Wait for logs to appear (polling) instead of fixed sleep
-	deadline := time.Now().Add(3 * time.Second)
-	found := false
+	// Wait for the line itself. The bound only stops a hung run: on a loaded machine
+	// building and starting the server takes far longer than a few seconds.
+	deadline := time.Now().Add(30 * time.Second)
 	for time.Now().Before(deadline) {
 		logsMu.Lock()
-		allLogs := strings.Join(logs, "\n")
+		found := strings.Contains(strings.Join(logs, "\n"), "RUNTIME_ERROR")
 		logsMu.Unlock()
-
-		if strings.Contains(allLogs, "RUNTIME_ERROR") {
-			found = true
+		if found {
 			break
 		}
 		time.Sleep(50 * time.Millisecond)
-	}
-
-	if !found {
-		t.Log("Timed out waiting for logs")
 	}
 
 	// Close exit channel to cleanup
